@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-card glass">
+    <h2>تسجيل الدخول</h2>
+    <form method="POST">
+        <input type="text" name="username" placeholder="اسم المستخدم" required>
+        <input type="password" name="password" placeholder="كلمة المرور" required>
+        <button type="submit" class="btn btn-primary">دخول</button>
+    </form>
+    <p style="margin-top: 20px;">ليس لديك حساب؟ <a href="{{ url_for('register') }}" style="color: var(--primary);">أنشئ حساباً الآن</a></p>
+</div>
+{% endblock %}

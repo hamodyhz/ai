@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="chat-container">
+    <div class="chat-box" id="chatBox">
+        <div class="message ai-message">
+            مرحباً بك! أنا مساعدك الذكي. كيف يمكنني مساعدتك اليوم؟
+        </div>
+    </div>
+
+    <!-- Image Preview Area -->
+    <div id="imagePreviewContainer" class="glass" style="display: none; margin: 10px 20px; padding: 10px; border-radius: 10px; position: relative; width: fit-content;">
+        <img id="imagePreview" src="" style="max-height: 100px; border-radius: 5px;">
+        <button onclick="clearImage()" style="position: absolute; top: -10px; left: -10px; background: #ef4444; border: none; color: white; border-radius: 50%; width: 25px; height: 25px; cursor: pointer;">&times;</button>
+        <button id="removeBgBtn" onclick="removeBackground()" class="btn glass" style="display: block; margin-top: 5px; font-size: 0.8rem; color: var(--primary); border-color: var(--primary);">إزالة الخلفية ✨</button>
+    </div>
+
+    <div class="input-area glass">
+        <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="previewImage(this)">
+        <button class="btn glass" onclick="document.getElementById('imageInput').click()" style="color: white; border-radius: 50%; width: 45px; padding: 0;">
+            <i class="fas fa-image"></i>
+        </button>
+        <input type="text" id="userInput" placeholder="اكتب سؤالك هنا..." onkeypress="if(event.key === 'Enter') sendMessage()">
+        <button class="btn btn-primary" onclick="sendMessage()">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+let selectedImageBase64 = null;
+
+function previewImage(input) {
+    const file = input.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            selectedImageBase64 = e.target.result;
+            document.getElementById('imagePreview').src = selectedImageBase64;
+            document.getElementById('imagePreviewContainer').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function clearImage() {
+    selectedImageBase64 = null;
+    document.getElementById('imageInput').value = '';
+    document.getElementById('imagePreviewContainer').style.display = 'none';
+}
+
+async function removeBackground() {
+    if (!selectedImageBase64) return;
+    const btn = document.getElementById('removeBgBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المسح...';
+    btn.disabled = true;
+
+    try {
+        const response = await fetch("{{ url_for('remove_bg') }}", {
+
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: selectedImageBase64 })
+        });
+        const data = await response.json();
+        if (data.image) {
+            selectedImageBase64 = data.image;
+            document.getElementById('imagePreview').src = data.image;
+            btn.innerHTML = '<i class="fas fa-check"></i> تم المسح!';
+        } else {
+            alert('فشل مسح الخلفية: ' + (data.error || 'خطأ غير معروف'));
+            btn.innerHTML = originalText;
+        }
+    } catch (e) {
+        alert('خطأ في الاتصال بالسيرفر');
+        btn.innerHTML = originalText;
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const chatBox = document.getElementById('chatBox');
+    const message = input.value.trim();
+
+    if (!message && !selectedImageBase64) return;
+
+    // Add user message to UI (with image if present)
+    let userDisplayMsg = message;
+    if (selectedImageBase64) {
+        userDisplayMsg = `<img src="${selectedImageBase64}" style="max-width: 200px; display: block; margin-bottom: 10px; border-radius: 5px;"> ${message}`;
+        appendMessageHtml('user', userDisplayMsg);
+    } else {
+        appendMessage('user', message);
+    }
+    
+    input.value = '';
+    const currentImage = selectedImageBase64;
+    clearImage();
+
+    // Show typing indicator
+    // Show minimal loading indicator
+    const typingId = appendMessage('ai', '<div class="typing-indicator"><span></span><span></span><span></span></div>', true);
+
+    try {
+        const response = await fetch("{{ url_for('api_chat') }}", {
+
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                message: message,
+                image: currentImage
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            updateMessage(typingId, data.response);
+            // Update attempts count in navbar if exists
+            const attemptsSpan = document.querySelector('.nav-links span');
+            if (attemptsSpan && data.remaining !== undefined) {
+                attemptsSpan.innerHTML = data.remaining === '∞' ? 'اشتراك مميز ✨' : `محاولات: ${data.remaining} 🎁`;
+            }
+        } else {
+            updateMessage(typingId, data.error || 'حدث خطأ ما');
+            if (response.status === 403) {
+                setTimeout(() => {
+                    window.location.href = "{{ url_for('pricing') }}";
+
+                }, 2000);
+            }
+        }
+    } catch (e) {
+        updateMessage(typingId, 'خطأ في الاتصال بالسيرفر');
+    }
+}
+
+function appendMessageHtml(role, html) {
+    const chatBox = document.getElementById('chatBox');
+    const div = document.createElement('div');
+    div.className = `message ${role}-message`;
+    div.innerHTML = html;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function appendMessage(role, text, isTemp = false) {
+    const chatBox = document.getElementById('chatBox');
+    const div = document.createElement('div');
+    div.className = `message ${role}-message`;
+    
+    if (role === 'ai' && isTemp) {
+        div.innerHTML = text;
+    } else if (role === 'ai' && !isTemp) {
+        div.innerHTML = marked.parse(text);
+        addCopyButtons(div);
+    } else {
+        div.innerText = text;
+    }
+    
+    const id = 'msg-' + Date.now();
+    div.id = id;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return id;
+}
+
+function updateMessage(id, text) {
+    const el = document.getElementById(id);
+    if (el) {
+        if (el.classList.contains('ai-message')) {
+            el.innerHTML = marked.parse(text);
+            addCopyButtons(el);
+        } else {
+            el.innerText = text;
+        }
+        document.getElementById('chatBox').scrollTop = document.getElementById('chatBox').scrollHeight;
+    }
+}
+
+function addCopyButtons(container) {
+    const codeBlocks = container.querySelectorAll('pre');
+    codeBlocks.forEach(block => {
+        // Syntax Highlighting
+        const codeEl = block.querySelector('code');
+        if (codeEl) hljs.highlightElement(codeEl);
+
+        if (block.querySelector('.copy-btn')) return;
+        
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.innerHTML = '<i class="fas fa-copy"></i> نسخ';
+        btn.onclick = () => {
+            const code = block.querySelector('code').innerText;
+            navigator.clipboard.writeText(code);
+            btn.innerHTML = '<i class="fas fa-check"></i> تم النسخ';
+            setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy"></i> نسخ'; }, 2000);
+        };
+        block.style.position = 'relative';
+        block.appendChild(btn);
+    });
+}
+</script>
+{% endblock %}

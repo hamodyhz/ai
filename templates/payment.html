@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-card glass" style="max-width: 600px;">
+    <h2>تفعيل الاشتراك الاحترافي</h2>
+    <p style="color: #94a3b8; margin-bottom: 30px;">قيمة الاشتراك: <b>1 دولار (أو 1,500 دينار عراقي)</b> شهرياً.</p>
+
+    <div style="text-align: right; margin-bottom: 30px;">
+        <h4 style="color: var(--primary); margin-bottom: 15px;">طرق الدفع المتاحة:</h4>
+        <div class="glass" style="padding: 15px; margin-bottom: 10px;">
+            <i class="fas fa-mobile-alt"></i> <b>زين كاش:</b> أرسل المبلغ إلى الرقم <code style="color: var(--primary);">07729488591</code>
+        </div>
+        <div class="glass" style="padding: 15px; margin-bottom: 10px;">
+            <i class="fas fa-wallet"></i> <b>آسيا حوالة:</b> أرسل المبلغ إلى الرقم <code style="color: var(--primary);">07729488591</code>
+        </div>
+        <div class="glass" style="padding: 15px; margin-bottom: 10px;">
+            <i class="fas fa-coins"></i> <b>العملات الرقمية (USDT):</b> <code>TCk...your_wallet...</code>
+        </div>
+    </div>
+
+    <div style="border-top: 1px solid var(--glass-border); padding-top: 25px;">
+        <h4>ارفع صورة إثبات الدفع (سكرين شوت)</h4>
+        <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 20px;">بعد التحويل، ارفع صورة الوصل هنا ليقوم المسؤول بتفعيل حسابك.</p>
+        
+        <form method="POST" enctype="multipart/form-data">
+            <input type="file" name="proof" accept="image/*" required style="margin-bottom: 15px; border: none; background: transparent;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">إرسال الإثبات</button>
+        </form>
+    </div>
+
+    <div style="border-top: 1px solid var(--glass-border); padding-top: 25px; margin-top: 25px; text-align: center;">
+        <p style="font-size: 0.95rem; color: #94a3b8; margin-bottom: 15px;">أو تفضل التفعيل السريع والتواصل المباشر؟</p>
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <a href="https://t.me/{{ telegram_username }}" target="_blank" class="btn glass" style="color: white; border: 1px solid var(--glass-border); font-size: 0.9rem;">
+                <i class="fab fa-telegram-plane" style="color: #0088cc; margin-left: 8px;"></i> مراسلة الدعم للتفعيل 💬
+            </a>
+            <a href="https://t.me/aiiraq99_bot" target="_blank" class="btn glass" style="color: white; border: 1px solid var(--glass-border); font-size: 0.9rem;">
+                <i class="fas fa-robot" style="color: #00d2ff; margin-left: 8px;"></i> التفعيل عبر بوت تليجرام 🤖
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="padding: 40px 0;">
+    <h2 style="margin-bottom: 30px; text-align: center; color: white;">لوحة التحكم بالاشتراكات</h2>
+    
+    <!-- Admin Tabs Menu -->
+    <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 40px;">
+        <button onclick="switchTab('pending')" class="btn btn-tab active-tab" id="tab-btn-pending">طلبات معلقة</button>
+        <button onclick="switchTab('active')" class="btn btn-tab" id="tab-btn-active">المشتركون النشطون</button>
+        <button onclick="switchTab('history')" class="btn btn-tab" id="tab-btn-history">سجل المدفوعات المقبولة</button>
+    </div>
+
+    <!-- Section 1: Pending Requests -->
+    <div id="section-pending" class="admin-section">
+        <h3 style="margin-bottom: 20px; color: var(--primary);">الطلبات المعلقة قيد المراجعة</h3>
+        {% if not transactions %}
+            <div class="glass" style="padding: 40px; text-align: center; color: #94a3b8; border-radius: 15px;">
+                لا توجد طلبات معلقة حالياً.
+            </div>
+        {% else %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+                {% for tx in transactions %}
+                    <div class="glass" style="padding: 20px; border-radius: 15px; border: 1px solid var(--glass-border);">
+                        <h4 style="margin-top: 0; color: white;">المستخدم: {{ tx.user.username }}</h4>
+                        <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 15px;">التاريخ: {{ tx.timestamp.strftime('%Y-%m-%d %H:%M') }}</p>
+                        
+                        <a href="{{ url_for('static', filename='uploads/' + tx.proof_image) }}" target="_blank">
+                            <img src="{{ url_for('static', filename='uploads/' + tx.proof_image) }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 15px; border: 1px solid var(--glass-border);">
+                        </a>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <a href="{{ url_for('approve_payment', tx_id=tx.id) }}" class="btn btn-primary" style="flex: 1; text-align: center; text-decoration: none;">تفعيل</a>
+                            <a href="{{ url_for('reject_payment', tx_id=tx.id) }}" class="btn glass" style="flex: 1; text-align: center; color: #ef4444; border-color: #ef4444; text-decoration: none;">رفض</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Section 2: Active Subscribers -->
+    <div id="section-active" class="admin-section" style="display: none;">
+        <h3 style="margin-bottom: 20px; color: var(--primary);">المشتركون أصحاب الاشتراكات الفعالة</h3>
+        {% if not premium_users %}
+            <div class="glass" style="padding: 40px; text-align: center; color: #94a3b8; border-radius: 15px;">
+                لا يوجد أي مشترك فعال حالياً.
+            </div>
+        {% else %}
+            <div class="glass" style="padding: 20px; border-radius: 15px; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: right; color: white;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--glass-border); color: var(--primary);">
+                            <th style="padding: 12px 10px;">اسم المستخدم</th>
+                            <th style="padding: 12px 10px;">نوع الحساب</th>
+                            <th style="padding: 12px 10px;">تاريخ انتهاء الاشتراك</th>
+                            <th style="padding: 12px 10px;">حالة الاشتراك</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in premium_users %}
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                <td style="padding: 12px 10px; font-weight: bold;">{{ user.username }}</td>
+                                <td style="padding: 12px 10px;">
+                                    {% if user.username.startswith('tg_') %}
+                                        <i class="fab fa-telegram" style="color: #0088cc; margin-left: 5px;"></i> تليجرام
+                                    {% else %}
+                                        <i class="fas fa-globe" style="color: var(--primary); margin-left: 5px;"></i> موقع إلكتروني
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 12px 10px; color: #cbd5e1;">
+                                    {% if user.premium_expiry %}
+                                        {{ user.premium_expiry.strftime('%Y-%m-%d %H:%M') }}
+                                    {% else %}
+                                        دائم / غير محدد
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 12px 10px;">
+                                    <span style="background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem;">نشط ✨</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Section 3: Payment Archive -->
+    <div id="section-history" class="admin-section" style="display: none;">
+        <h3 style="margin-bottom: 20px; color: var(--primary);">أرشيف المدفوعات المقبولة سابقا</h3>
+        {% if not approved_transactions %}
+            <div class="glass" style="padding: 40px; text-align: center; color: #94a3b8; border-radius: 15px;">
+                لا توجد دفعات مقبولة سابقة.
+            </div>
+        {% else %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+                {% for tx in approved_transactions %}
+                    <div class="glass" style="padding: 20px; border-radius: 15px; border: 1px solid rgba(34, 197, 94, 0.3);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 style="margin: 0; color: white;">المستخدم: {{ tx.user.username }}</h4>
+                            <span style="background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 3px 8px; border-radius: 10px; font-size: 0.75rem;">مقبول ✅</span>
+                        </div>
+                        <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 15px;">التاريخ: {{ tx.timestamp.strftime('%Y-%m-%d %H:%M') }}</p>
+                        
+                        <a href="{{ url_for('static', filename='uploads/' + tx.proof_image) }}" target="_blank">
+                            <img src="{{ url_for('static', filename='uploads/' + tx.proof_image) }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 10px; border: 1px solid var(--glass-border);">
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.btn-tab {
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    border: 1px solid var(--glass-border);
+    padding: 10px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+.btn-tab:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+.active-tab {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 15px rgba(255, 75, 43, 0.4);
+}
+</style>
+
+<script>
+function switchTab(tabName) {
+    // Hide all sections
+    document.querySelectorAll('.admin-section').forEach(section => {
+        section.style.display = 'none';
+    });
+    
+    // Show selected section
+    document.getElementById('section-' + tabName).style.display = 'block';
+    
+    // Remove active class from all buttons
+    document.querySelectorAll('.btn-tab').forEach(btn => {
+        btn.classList.remove('active-tab');
+    });
+    
+    // Add active class to clicked button
+    document.getElementById('tab-btn-' + tabName).classList.add('active-tab');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="text-align: center; padding: 60px 20px;">
+    <h2 style="font-size: 2.5rem; margin-bottom: 40px;">اختر الخطة المناسبة لك</h2>
+    
+    <div style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">
+        <!-- Free Plan -->
+        <div class="glass" style="padding: 40px; width: 300px; border: 1px solid var(--glass-border);">
+            <h3>الخطة المجانية</h3>
+            <div style="font-size: 2rem; margin: 20px 0;">0 <small>$</small></div>
+            <ul style="list-style: none; text-align: right; margin-bottom: 30px; color: #94a3b8;">
+                <li><i class="fas fa-check" style="color: var(--primary); margin-left: 10px;"></i> 5 محاولات ذكاء اصطناعي</li>
+                <li><i class="fas fa-check" style="color: var(--primary); margin-left: 10px;"></i> موديل Llama 3</li>
+                <li><i class="fas fa-check" style="color: var(--primary); margin-left: 10px;"></i> دعم فني محدود</li>
+            </ul>
+            <a href="{{ url_for('register') }}" class="btn glass" style="width: 100%; color: white;">ابدأ مجاناً</a>
+        </div>
+
+        <!-- Pro Plan -->
+        <div class="glass" style="padding: 40px; width: 320px; border: 2px solid var(--primary); transform: scale(1.05);">
+            <div style="background: var(--primary); color: white; padding: 5px 15px; border-radius: 20px; display: inline-block; font-size: 0.8rem; margin-bottom: 10px;">الأكثر طلباً</div>
+            <h3>الخطة الاحترافية</h3>
+            <div style="font-size: 2rem; margin: 20px 0;">1 <small>$/شهر</small></div>
+            <ul style="list-style: none; text-align: right; margin-bottom: 30px; color: #94a3b8;">
+                <li><i class="fas fa-check" style="color: var(--primary); margin-left: 10px;"></i> محاولات غير محدودة ∞</li>
+                <li><i class="fas fa-check" style="color: var(--primary); margin-left: 10px;"></i> استجابة سريعة جداً</li>
+                <li><i class="fas fa-check" style="color: var(--primary); margin-left: 10px;"></i> حفظ تاريخ المحادثات</li>
+                <li><i class="fas fa-check" style="color: var(--primary); margin-left: 10px;"></i> دعم فني مباشر</li>
+            </ul>
+            <a href="{{ url_for('pay') }}" class="btn btn-primary" style="width: 100%;">اشترك الآن</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

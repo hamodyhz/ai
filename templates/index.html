@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="text-align: center; padding: 100px 20px;">
+    <h1 style="font-size: 3.5rem; margin-bottom: 20px;">مستقبل الذكاء الاصطناعي <br><span style="color: var(--primary);">بين يديك في العراق</span></h1>
+    <p style="font-size: 1.2rem; color: #94a3b8; max-width: 700px; margin: 0 auto 40px;">
+        أول منصة عراقية توفر لك وصولاً كاملاً لأحدث نماذج الذكاء الاصطناعي بأسعار تناسب الجميع.
+        ابدأ مجاناً بـ 5 محاولات أو اشترك بسعر رمزي جداً.
+    </p>
+    
+    <div style="display: flex; gap: 20px; justify-content: center;">
+        <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 15px 40px; font-size: 1.1rem;">ابدأ الآن مجاناً</a>
+        <a href="{{ url_for('pricing') }}" class="glass btn" style="padding: 15px 40px; font-size: 1.1rem; color: white;">عرض الأسعار</a>
+    </div>
+
+    <div style="margin-top: 80px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px;">
+        <div class="glass" style="padding: 30px;">
+            <i class="fas fa-bolt" style="font-size: 2rem; color: var(--primary); margin-bottom: 15px;"></i>
+            <h3>سرعة فائقة</h3>
+            <p style="color: #94a3b8;">إجابات فورية وذكية باستخدام تقنيات Llama 3.</p>
+        </div>
+        <div class="glass" style="padding: 30px;">
+            <i class="fas fa-wallet" style="font-size: 2rem; color: var(--primary); margin-bottom: 15px;"></i>
+            <h3>دفع سهل بالعراق</h3>
+            <p style="color: #94a3b8;">ندعم زين كاش، آسيا حوالة، وUSDT بسهولة تامة.</p>
+        </div>
+        <div class="glass" style="padding: 30px;">
+            <i class="fas fa-lock" style="font-size: 2rem; color: var(--primary); margin-bottom: 15px;"></i>
+            <h3>خصوصية تامة</h3>
+            <p style="color: #94a3b8;">بياناتك ومحادثاتك مشفرة ومحفوظة بأمان.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
